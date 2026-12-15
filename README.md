@@ -1,5 +1,7 @@
 ﻿# RealWorld API — Backend (Clean Architecture, Express, TypeScript & Prisma)
 
+![CI Pipeline](https://github.com/yassforces-del/realworld-api/actions/workflows/ci.yml/badge.svg)
+
 A production-ready REST API implementing the [RealWorld (Conduit) specification](https://netlify.app), built with **Clean Architecture (Ports & Adapters)**, strict **TypeScript**, **PostgreSQL**, and **Prisma**.
 
 - **Live API:** `https://realworld-api-production-50deddab.up.railway.app/api`
