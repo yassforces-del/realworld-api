@@ -1,0 +1,299 @@
+New-Item -ItemType Directory -Force -Path docs | Out-Null; @'
+openapi: 3.0.3
+info:
+  title: RealWorld API — Backend (Clean Architecture)
+  description: Production-ready REST API implementing the RealWorld specification, extended with Notifications, Followers, Account Deletion, and OWASP security hardening.
+  version: 1.0.0
+  contact:
+    name: Yassine Gouglou
+  license:
+    name: ISC
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+  - url: https://<your-railway-url>.up.railway.app/api
+    description: Production server (Railway)
+
+tags:
+  - name: Users & Auth
+  - name: Profiles
+  - name: Articles
+  - name: Comments
+  - name: Notifications
+  - name: Tags
+
+components:
+  securitySchemes:
+    TokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Format: Token <your_jwt_token>'
+
+paths:
+  /users:
+    post:
+      tags: [Users & Auth]
+      summary: Register a new user
+      responses:
+        '201': { description: User registered }
+        '400': { description: Validation error }
+        '409': { description: Email or username already in use }
+        '429': { description: Rate limit exceeded }
+
+  /users/login:
+    post:
+      tags: [Users & Auth]
+      summary: Authenticate user and return JWT
+      responses:
+        '200': { description: Authenticated successfully }
+        '401': { description: Invalid credentials }
+        '429': { description: Rate limit exceeded }
+
+  /user:
+    get:
+      tags: [Users & Auth]
+      summary: Get current authenticated user
+      security: [{ TokenAuth: [] }]
+      responses:
+        '200': { description: Current user }
+        '401': { description: Unauthorized }
+    put:
+      tags: [Users & Auth]
+      summary: Update current authenticated user
+      security: [{ TokenAuth: [] }]
+      responses:
+        '200': { description: Updated user }
+        '401': { description: Unauthorized }
+    delete:
+      tags: [Users & Auth]
+      summary: Delete current user account
+      security: [{ TokenAuth: [] }]
+      responses:
+        '200': { description: Account deleted }
+        '401': { description: Unauthorized }
+
+  /profiles/{username}:
+    get:
+      tags: [Profiles]
+      summary: Get a user profile
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: User profile }
+        '404': { description: Profile not found }
+
+  /profiles/{username}/followers:
+    get:
+      tags: [Profiles]
+      summary: Get followers of a user
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: List of followers }
+        '404': { description: Profile not found }
+
+  /profiles/{username}/follow:
+    post:
+      tags: [Profiles]
+      summary: Follow a user
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Followed profile }
+        '401': { description: Unauthorized }
+    delete:
+      tags: [Profiles]
+      summary: Unfollow a user
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Unfollowed profile }
+        '401': { description: Unauthorized }
+
+  /articles:
+    get:
+      tags: [Articles]
+      summary: List global articles with filters & pagination
+      parameters:
+        - { name: tag, in: query, schema: { type: string } }
+        - { name: author, in: query, schema: { type: string } }
+        - { name: favorited, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        '200': { description: List of articles }
+    post:
+      tags: [Articles]
+      summary: Create a new article
+      security: [{ TokenAuth: [] }]
+      responses:
+        '201': { description: Article created }
+        '400': { description: Validation error }
+        '401': { description: Unauthorized }
+
+  /articles/feed:
+    get:
+      tags: [Articles]
+      summary: Get feed of articles from followed authors
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        '200': { description: Feed articles }
+        '401': { description: Unauthorized }
+
+  /articles/{slug}:
+    get:
+      tags: [Articles]
+      summary: Get a single article by slug
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Article details }
+        '404': { description: Article not found }
+
+  /articles/{id}:
+    put:
+      tags: [Articles]
+      summary: Update own article
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Updated article }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden (Anti-IDOR ownership check) }
+        '404': { description: Article not found }
+    delete:
+      tags: [Articles]
+      summary: Delete own article
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Article deleted }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden (Anti-IDOR ownership check) }
+        '404': { description: Article not found }
+
+  /articles/{slug}/favorite:
+    post:
+      tags: [Articles]
+      summary: Favorite an article
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Article favorited }
+    delete:
+      tags: [Articles]
+      summary: Unfavorite an article
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Article unfavorited }
+
+  /articles/{slug}/comments:
+    get:
+      tags: [Comments]
+      summary: Get comments for an article
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: List of comments }
+    post:
+      tags: [Comments]
+      summary: Add a comment to an article
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '201': { description: Comment added }
+        '401': { description: Unauthorized }
+
+  /comments/{id}:
+    put:
+      tags: [Comments]
+      summary: Update own comment
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Comment updated }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden (Anti-IDOR ownership check) }
+    delete:
+      tags: [Comments]
+      summary: Delete own comment
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Comment deleted }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden (Anti-IDOR ownership check) }
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: Get user notifications (paginated)
+      security: [{ TokenAuth: [] }]
+      responses:
+        '200': { description: User notifications }
+        '401': { description: Unauthorized }
+
+  /notifications/unread:
+    get:
+      tags: [Notifications]
+      summary: Get unread user notifications
+      security: [{ TokenAuth: [] }]
+      responses:
+        '200': { description: Unread notifications }
+        '401': { description: Unauthorized }
+
+  /notifications/read-all:
+    put:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      security: [{ TokenAuth: [] }]
+      responses:
+        '200': { description: All notifications marked as read }
+        '401': { description: Unauthorized }
+
+  /notifications/{id}/read:
+    put:
+      tags: [Notifications]
+      summary: Mark a single notification as read
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Notification marked as read }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+
+  /notifications/{id}:
+    delete:
+      tags: [Notifications]
+      summary: Delete a notification
+      security: [{ TokenAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Notification deleted }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+
+  /tags:
+    get:
+      tags: [Tags]
+      summary: Get all unique tags
+      responses:
+        '200': { description: List of tags }
+'@ | Set-Content -Encoding UTF8 docs/openapi.yaml

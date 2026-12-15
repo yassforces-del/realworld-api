@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+enum NotificationType {
+  FOLLOW
+  LIKE
+  COMMENT
+}
+
+// ==========================================
+// MODELS
+// ==========================================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  bio       String?
+  image     String?
+
+  // Articles & Comments relations
+  articles  Article[] @relation("ArticleAuthor")
+  comments  Comment[]
+  
+  // Articles favorited by the user
+  favorites Article[] @relation("UserFavorites")
+
+  // Follow / Unfollow system
+  followedBy User[]    @relation("UserFollows")
+  following  User[]    @relation("UserFollows")
+
+  // Notification relations (Recipient and Trigger)
+  notifications          Notification[] @relation("UserNotifications")
+  triggeredNotifications Notification[] @relation("TriggerNotifications")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([createdAt(sort: Desc)])
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  slug        String   @unique // Champ indispensable pour les routes RealWorld
+  title       String
+  description String
+  body        String
+  tagList     String[]
+
+  authorId    String
+  author      User     @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  favoritedBy User[]   @relation("UserFavorites")
+
+  comments    Comment[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // ✅ NETTOYÉ ET OPTIMISÉ (L'ordre et le sens du tri doivent matcher votre TypeScript à 100%)
+  @@index([articleId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([authorId])
+}
+
+model Notification {
+  id        String           @id @default(cuid()) 
+  userId    String           // The user who receives the notification
+  triggerId String           // The user who triggered the action
+  type      NotificationType // Enum type: FOLLOW, LIKE, or COMMENT
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  // Explicit relations back to the User model
+  user    User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  trigger User             @relation("TriggerNotifications", fields: [triggerId], references: [id], onDelete: Cascade)
+
+ @@index([userId, createdAt(sort: Desc)])
+ @@index([isRead])
+}

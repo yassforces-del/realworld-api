@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "isolatedModules": true,// sert à activer la vérification des modules isolés pour chaque fichier TypeScript
+    "noUnusedParameters": true,// sert à activer la vérification des paramètres inutilisés dans les fonctions TypeScript
+    "noUnusedLocals": true,// sert à activer la vérification des variables locales inutilisées dans les fonctions TypeScript
+    "noImplicitReturns": true,// sert à activer la vérification des fonctions qui ne retournent pas de valeur dans tous les chemins d'exécution
+    "target": "es2022",// sert à définir la version ECMAScript cible pour les fichiers compilés TypeScript
+    "module": "node16",// sert à définir le module de sortie pour les fichiers compilés TypeScript
+    "lib": ["ES2022"],// sert à définir les bibliothèques de type à inclure dans le projet TypeScript
+    "outDir": "./dist",// sert à définir le répertoire de sortie pour les fichiers compilés TypeScript
+    "rootDir": ".",// sert à définir le répertoire racine des fichiers sources
+    "declaration": true,// sert à générer les fichiers de déclaration .d.ts pour les fichiers TypeScript
+    "declarationMap": true,// sert à générer les fichiers de mappage de déclaration .d.ts.map pour les fichiers TypeScript
+    "strict": true,// active toutes les vérifications strictes de type dans TypeScript
+    "esModuleInterop": true,// permet d'importer des modules CommonJS dans TypeScript en utilisant la syntaxe d'importation ES6
+    "skipLibCheck": true,// permet de sauter la vérification des fichiers de définition de type pour les bibliothèques externes
+    "forceConsistentCasingInFileNames": true,// force la cohérence de la casse des noms de fichiers dans le projet
+    "resolveJsonModule": true,// permet d'importer des fichiers JSON dans TypeScript en utilisant la syntaxe d'importation ES6
+    "moduleResolution": "node16",
+    "types": ["jest", "node"]// permet d'inclure les types pour Jest et Node.js dans le projet
+  },
+  "include": ["src/**/*", "tests/**/*", "prisma.config.ts", "app/**/*", "tests/sandbox/**/*"],// sert à inclure tous les 
+  // fichiers TypeScript dans les répertoires src, tests, app et tests/sandbox, ainsi que le fichier prisma.config.ts
+
+  "exclude": ["node_modules", "dist"]// sert à exclure les répertoires node_modules et dist du projet TypeScript
+}

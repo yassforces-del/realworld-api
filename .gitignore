@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & Test coverage & Docs
+logs/
+*.log
+coverage/
+
+
+# Prisma generated client
+/generated/prisma
+
+# Cache & OS files
+.npm-cache/
+.DS_Store
+Thumbs.db
+
+# Local API testing
+requests.http
+*.http
