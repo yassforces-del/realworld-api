@@ -1,4 +1,3 @@
-New-Item -ItemType Directory -Force -Path docs | Out-Null; @'
 openapi: 3.0.3
 info:
   title: RealWorld API — Backend (Clean Architecture)
@@ -12,7 +11,7 @@ info:
 servers:
   - url: http://localhost:3000/api
     description: Local development server
-  - url: https://realworld-api-production-50deddab.up.railway.app/api
+  - url: https://realworld-api-production-50deddab.up.railway.app
     description: Production server (Railway)
 
 tags:
@@ -296,4 +295,3 @@ paths:
       summary: Get all unique tags
       responses:
         '200': { description: List of tags }
-'@ | Set-Content -Encoding UTF8 docs/openapi.yaml
