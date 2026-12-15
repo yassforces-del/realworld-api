@@ -12,7 +12,7 @@ info:
 servers:
   - url: http://localhost:3000/api
     description: Local development server
-  - url: https://<your-railway-url>.up.railway.app/api
+  - url: https://realworld-api-production-50deddab.up.railway.app/api
     description: Production server (Railway)
 
 tags:

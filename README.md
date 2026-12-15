@@ -2,7 +2,7 @@
 
 A production-ready REST API implementing the [RealWorld (Conduit) specification](https://netlify.app), built with **Clean Architecture (Ports & Adapters)**, strict **TypeScript**, **PostgreSQL**, and **Prisma**.
 
-- **Live API:** `https://<your-railway-url>.up.railway.app/api`
+- **Live API:** `https://https://realworld-api-production-50deddab.up.railway.app/api`
 - **Health / Quick Check:** `GET /api/tags`
 - **OpenAPI Specification:** `docs/openapi.yaml`
 
