@@ -14,7 +14,7 @@ A production-ready REST API implementing the [RealWorld (Conduit) specification]
 
 ```mermaid
 flowchart LR
-    Client["Client / Salesforce LWC"] -->|HTTPS| Proxy["Reverse Proxy (Railway)"]
+    Client["Client / Frontend"] -->|HTTPS| Proxy["Reverse Proxy (Railway)"]
     Proxy -->|"HTTP + X-Forwarded-For"| Security["Helmet + CORS + Rate Limiter"]
     Security --> Validation["Zod Validation (.strict)"]
     Validation --> Auth["JWT Auth & Anti-IDOR (403)"]
