@@ -27,6 +27,22 @@ describe('Prisma Error Handler - Integral Laboratory Suite 🔬', () => {
       }
     });
 
+    it('should use meta.modelName when provided for P2002', () => {
+      const fakeError = new Prisma.PrismaClientKnownRequestError('Unique failed', {
+        code: 'P2002',
+        clientVersion: '5.0.0',
+        meta: { modelName: 'Account', target: ['email'] },
+      });
+
+      let caughtError: unknown = null;
+      try { handlePrismaError(fakeError, 'User'); } catch (err) { caughtError = err; }
+
+      if (caughtError instanceof CustomPrismaError) {
+        expect(caughtError.message).toBe('Account with this (email) already exists');
+        expect(caughtError.resource).toBe('User');
+      }
+    });
+
     it('should merge multiple target fields using a comma', () => {
       const fakeError = new Prisma.PrismaClientKnownRequestError('Unique failed', {
         code: 'P2002',
@@ -117,6 +133,21 @@ describe('Prisma Error Handler - Integral Laboratory Suite 🔬', () => {
         code: 'P2003',
         clientVersion: '5.0.0',
         meta: { field_name: 'authorId_fkey' },
+      });
+
+      let caughtError: unknown = null;
+      try { handlePrismaError(fakeError, 'Article'); } catch (err) { caughtError = err; }
+
+      if (caughtError instanceof CustomPrismaError) {
+        expect(caughtError.message).toBe('Author not found');
+      }
+    });
+
+    it('should strip table prefix from PostgreSQL foreign key constraint names (e.g. Article_authorId_fkey)', () => {
+      const fakeError = new Prisma.PrismaClientKnownRequestError('FK failed', {
+        code: 'P2003',
+        clientVersion: '5.0.0',
+        meta: { field_name: 'Article_authorId_fkey' },
       });
 
       let caughtError: unknown = null;

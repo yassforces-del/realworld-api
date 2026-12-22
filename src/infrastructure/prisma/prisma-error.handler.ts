@@ -12,7 +12,7 @@ export class CustomPrismaError extends AppError {
     public readonly code: string,
     public readonly resource: string,
     statusCode: number,
-    public readonly meta?: { [key: string]: unknown },
+    public readonly meta?: Record<string, unknown>,
     cause?: unknown
   ) {
     // Pass everything up to AppError. The 3rd parameter (details) is set to undefined 
@@ -32,23 +32,25 @@ export function handlePrismaError(error: unknown, entityName: string): never {
 
     switch (error.code) {
       case 'P2002': {
-        const target = (metaObj?.target as string[])?.join(', ') || 'field';
+        const modelName = typeof metaObj?.modelName === 'string' ? metaObj.modelName : entityName;
+        const rawTarget = metaObj?.target;
+        const target = Array.isArray(rawTarget) ? rawTarget.join(', ') : 'field';
         throw new CustomPrismaError(
-          `${entityName} with this (${target}) already exists`,
+          `${modelName} with this (${target}) already exists`,
           error.code,
           entityName,
-          409, // 409 Conflict for unique constraint violations (e.g., duplicate unique field)
+          409, // 409 Conflict for unique constraint violations
           metaObj,
-          error // Pass the raw Prisma error down as the structural background cause
+          error
         );
       }
 
       case 'P2025': {
-        const modelName = (metaObj?.modelName as string) || entityName;
+        const modelName = typeof metaObj?.modelName === 'string' ? metaObj.modelName : entityName;
         throw new CustomPrismaError(
-          `${modelName} not found`, 
-          error.code, 
-          entityName, 
+          `${modelName} not found`,
+          error.code,
+          entityName,
           404, // 404 Not Found when a record does not exist in the database
           metaObj,
           error
@@ -56,15 +58,18 @@ export function handlePrismaError(error: unknown, entityName: string): never {
       }
 
       case 'P2003': {
-        const fieldName = (metaObj?.field_name as string) || '';
-        const cleanField = fieldName.replace(/Id_fkey|_fkey|Id|id/g, '').trim();
+        const fieldName = typeof metaObj?.field_name === 'string' ? metaObj.field_name : '';
+        const cleanField = fieldName
+          .replace(/(Id_fkey|_fkey|Id|id)$/, '')
+          .replace(/^[A-Za-z]+_/, '')
+          .trim();
 
         if (cleanField) {
           const relatedEntity = cleanField.charAt(0).toUpperCase() + cleanField.slice(1);
           throw new CustomPrismaError(
-            `${relatedEntity} not found`, 
-            error.code, 
-            entityName, 
+            `${relatedEntity} not found`,
+            error.code,
+            entityName,
             404, // 404 Not Found because the relational foreign target is missing
             metaObj,
             error
@@ -72,9 +77,9 @@ export function handlePrismaError(error: unknown, entityName: string): never {
         }
 
         throw new CustomPrismaError(
-          `Foreign key constraint failed on ${entityName}`, 
-          error.code, 
-          entityName, 
+          `Foreign key constraint failed on ${entityName}`,
+          error.code,
+          entityName,
           400, // 400 Bad Request for generic relational integrity violations
           metaObj,
           error
@@ -83,9 +88,9 @@ export function handlePrismaError(error: unknown, entityName: string): never {
 
       default:
         throw new CustomPrismaError(
-          `Database error (${error.code}) on ${entityName}`, 
-          error.code, 
-          entityName, 
+          `Database error (${error.code}) on ${entityName}`,
+          error.code,
+          entityName,
           500, // 500 Internal Server Error fallback for unhandled operational codes
           metaObj,
           error
